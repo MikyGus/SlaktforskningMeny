@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "collectionName": "Släktforskning",
+  "categories": [
+    {
+      "id": "population",
+      "name": "Sveriges befolkning",
+      "programs": [
+        {
+          "id": "1880",
+          "name": "Sveriges befolkning 1880",
+          "displayTitle": "1880",
+          "version": "1.00",
+          "databaseDate": "2010-08-10",
+          "directory": "Program/Sveriges befolkning 1880",
+          "executable": "bef1880.exe",
+          "requiredDirectories": [
+            "hdbas"
+          ],
+          "mutableFiles": [
+            "bef1880.ini"
+          ],
+          "illustration": "Assets/Illustrations/1880.png",
+          "backupArchive": "Säkerhetskopior/Sveriges befolkning 1880.zip"
+        },
+        {
+          "id": "1890",
+          "name": "Sveriges befolkning 1890",
+          "displayTitle": "1890",
+          "version": "1.04",
+          "databaseDate": "2026-12-13",
+          "directory": "Program/Sveriges befolkning 1890",
+          "executable": "bef1890.exe",
+          "requiredDirectories": [
+            "hdbas",
+            "cdbas"
+          ],
+          "mutableFiles": [
+            "bef1890.ini"
+          ],
+          "illustration": "Assets/Illustrations/1890.png",
+          "backupArchive": "Säkerhetskopior/SVBEF1890.zip"
+        },
+        {
+          "id": "1910",
+          "name": "Sveriges befolkning 1910",
+          "displayTitle": "1910",
+          "version": "1.00",
+          "databaseDate": "2015-07-28",
+          "directory": "Program/Sveriges befolkning 1910",
+          "executable": "bef1910.exe",
+          "requiredDirectories": [
+            "hdbas"
+          ],
+          "mutableFiles": [
+            "bef1910.ini"
+          ],
+          "illustration": "Assets/Illustrations/1910.png",
+          "backupArchive": "Säkerhetskopior/Sveriges befolkning 1910.zip"
+        },
+        {
+          "id": "1970",
+          "name": "Sveriges befolkning 1970",
+          "displayTitle": "1970",
+          "version": "1.04",
+          "databaseDate": null,
+          "directory": "Program/Sveriges befolkning 1970",
+          "executable": "bef70.exe",
+          "requiredDirectories": [
+            "hdbas",
+            "cdbas"
+          ],
+          "mutableFiles": [
+            "bef70.ini"
+          ],
+          "illustration": "Assets/Illustrations/1970.png",
+          "backupArchive": "Säkerhetskopior/SVBEF70.zip"
+        },
+        {
+          "id": "1980",
+          "name": "Sveriges befolkning 1980",
+          "displayTitle": "1980",
+          "version": "1.02",
+          "databaseDate": null,
+          "directory": "Program/Sveriges befolkning 1980",
+          "executable": "bef80.exe",
+          "requiredDirectories": [
+            "hdbas",
+            "cdbas"
+          ],
+          "mutableFiles": [
+            "bef80.ini"
+          ],
+          "illustration": "Assets/Illustrations/1980.png",
+          "backupArchive": "Säkerhetskopior/SVBEF80.zip"
+        },
+        {
+          "id": "1990",
+          "name": "Sveriges befolkning 1990",
+          "displayTitle": "1990",
+          "version": "1.00",
+          "databaseDate": null,
+          "directory": "Program/Sveriges befolkning 1990",
+          "executable": "bef1990.exe",
+          "requiredDirectories": [
+            "hdbas"
+          ],
+          "mutableFiles": [
+            "bef1990.ini"
+          ],
+          "illustration": "Assets/Illustrations/1990.png",
+          "backupArchive": "Säkerhetskopior/Sveriges befolkning 1990.zip"
+        }
+      ]
+    },
+    {
+      "id": "death",
+      "name": "Sveriges dödbok",
+      "programs": [
+        {
+          "id": "SDB7",
+          "name": "Sveriges dödbok 1860–2017",
+          "displayTitle": "1860–2017",
+          "version": "7.20",
+          "databaseDate": null,
+          "directory": "Program/Sveriges dödbok 1860-2017",
+          "executable": "sdb72.exe",
+          "requiredDirectories": [
+            "hdbas"
+          ],
+          "mutableFiles": [
+            "sdb72.ini"
+          ],
+          "illustration": "Assets/Illustrations/SDB7.png",
+          "backupArchive": "Säkerhetskopior/Sveriges dödbok 1860-2017.zip"
+        },
+        {
+          "id": "SDB6",
+          "name": "Sveriges dödbok 1901–2013",
+          "displayTitle": "1901–2013",
+          "version": "6.00",
+          "databaseDate": null,
+          "directory": "Program/Sveriges dödbok 1901-2013",
+          "executable": "sdb6.exe",
+          "requiredDirectories": [
+            "hdbas"
+          ],
+          "mutableFiles": [
+            "sdb6.ini"
+          ],
+          "illustration": "Assets/Illustrations/SDB6.png",
+          "backupArchive": "Säkerhetskopior/Sveriges dödbok 1901-2013.zip"
+        }
+      ]
+    }
+  ]
+}
