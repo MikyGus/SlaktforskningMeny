@@ -1,5 +1,5 @@
-using System.Drawing.Drawing2D;
 using System.ComponentModel;
+using System.Drawing.Drawing2D;
 using Slaktforskning.Theme;
 namespace Slaktforskning.Controls;
 internal sealed class HeritageButton : Button
@@ -27,7 +27,7 @@ internal sealed class HeritageButton : Button
         using var path=new GraphicsPath(); path.AddArc(box.Left,box.Top,d,d,180,90); path.AddArc(box.Right-d,box.Top,d,d,270,90); path.AddArc(box.Right-d,box.Bottom-d,d,d,0,90); path.AddArc(box.Left,box.Bottom-d,d,d,90,90); path.CloseFigure();
         using var fill=new SolidBrush(!Enabled?Color.FromArgb(232,230,224):pressed?Color.FromArgb(212,224,233):hover?Color.FromArgb(235,241,245):Color.White);
         using var pen=new Pen(Focused?Palette.Navy:Palette.Gold,Focused?2:1); g.FillPath(fill,path);g.DrawPath(pen,path);
-        int pad=(int)(10*scale); var text=new Rectangle(box.X+pad,box.Y+pad,Math.Max(1,box.Width-2*pad),Math.Max(1,box.Height-2*pad));
+        int pad=(int)((Subtitle==null?6:10)*scale); var text=new Rectangle(box.X+pad,box.Y+pad,Math.Max(1,box.Width-2*pad),Math.Max(1,box.Height-2*pad));
         if(Artwork!=null && box.Width>180*scale){int w=Math.Min((int)(125*scale),box.Width/3); int h=Math.Min(text.Height,(int)(w*(double)Artwork.Height/Artwork.Width)); g.DrawImage(Artwork,new Rectangle(text.X,text.Y+(text.Height-h)/2,w,h)); text.X+=w+pad;text.Width=Math.Max(1,text.Width-w-pad);}
         var color=Enabled?Palette.Navy:Color.DimGray;
         var flags=TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine|TextFormatFlags.EndEllipsis|TextFormatFlags.NoPrefix;

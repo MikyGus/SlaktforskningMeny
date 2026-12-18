@@ -1,3 +1,4 @@
+using System.Drawing.Drawing2D;
 using Slaktforskning.Models;
 using Slaktforskning.Services;
 using Slaktforskning.Theme;
@@ -7,6 +8,7 @@ public sealed class MainForm : Form
 {
     private readonly CollectionService service;
     private readonly ToolTip tips=new();
+    private readonly List<HeritageButton> cards=new();
     public MainForm(CollectionService service)
     {
         this.service=service;
@@ -16,7 +18,14 @@ public sealed class MainForm : Form
         root.RowStyles.Add(new RowStyle(SizeType.Absolute,106));root.RowStyles.Add(new RowStyle(SizeType.Percent,100));root.RowStyles.Add(new RowStyle(SizeType.Absolute,55));root.RowStyles.Add(new RowStyle(SizeType.Absolute,32));Controls.Add(root);
         var header=new Panel{Dock=DockStyle.Fill,BackColor=Palette.Navy,Margin=Padding.Empty};root.Controls.Add(header,0,0);
         var landscape=LoadArt("Assets/Illustrations/Header.png");
-        if(landscape!=null){header.Paint+=(_,e)=>{int w=Math.Max(0,header.Width-535); if(w>0)e.Graphics.DrawImage(landscape,new Rectangle(header.Width-w,0,w,header.Height));};header.Resize+=(_,_)=>header.Invalidate();header.Disposed+=(_,_)=>landscape.Dispose();}
+        if(landscape!=null){header.Paint+=(_,e)=>{int w=Math.Max(0,header.Width-535); if(w>0){
+            var rect=new Rectangle(header.Width-w,0,w,header.Height);
+            e.Graphics.DrawImage(landscape,rect);
+            int fade=Math.Min(w,Math.Max(1,(int)(120*DeviceDpi/96f)));
+            var blend=new Rectangle(rect.X,0,fade,header.Height);
+            using var brush=new LinearGradientBrush(blend,Palette.Navy,Color.FromArgb(0,Palette.Navy),LinearGradientMode.Horizontal);
+            e.Graphics.FillRectangle(brush,blend);
+            }};header.Resize+=(_,_)=>header.Invalidate();header.Disposed+=(_,_)=>landscape.Dispose();}
         var logo=new PictureBox{Size=new Size(78,78),Location=new Point(16,12),SizeMode=PictureBoxSizeMode.Zoom,Image=LoadArt("Assets/Logo.png")};logo.Disposed+=(_,_)=>logo.Image?.Dispose();header.Controls.Add(logo);
         header.Controls.Add(new Label{Text="SLÄKTFORSKNING",Font=new Font("Georgia",28),ForeColor=Color.White,AutoSize=true,Location=new Point(105,12)});
         header.Controls.Add(new Label{Text="En samling svenska personregister",ForeColor=Color.White,AutoSize=true,Location=new Point(108,60)});
@@ -35,14 +44,42 @@ public sealed class MainForm : Form
         scroll.Resize+=(_,_)=>{int rows=grids.Sum(g=>g.RowCount);if(rows==0)return;int h=Math.Clamp((scroll.ClientSize.Height-(int)(110*DeviceDpi/96f))/rows,(int)(90*DeviceDpi/96f),(int)(150*DeviceDpi/96f));foreach(var g in grids)foreach(RowStyle r in g.RowStyles)r.Height=h;};
         var footer=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,Padding=new Padding(10,4,10,4)};footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));root.Controls.Add(footer,0,2);
         var actions=new FlowLayoutPanel{Dock=DockStyle.Fill,WrapContents=false,Margin=Padding.Empty};footer.Controls.Add(actions,0,0);
-        actions.Controls.Add(Action("Hjälp",95,()=>new InfoForms(service).Help(this)));actions.Controls.Add(Action("Om programmen",150,()=>new InfoForms(service).Programs(this)));actions.Controls.Add(Action("Om samlingen",145,()=>new InfoForms(service).About(this)));
+        actions.Controls.Add(Action("Hjälp",95,()=>new InfoForms(service).Help(this)));actions.Controls.Add(Action("Om programmen",180,()=>new InfoForms(service).Programs(this)));actions.Controls.Add(Action("Om samlingen",165,()=>new InfoForms(service).About(this)));
         footer.Controls.Add(Action("Avsluta",100,Close),1,0);
         var status=new Label{Dock=DockStyle.Fill,BackColor=Palette.Navy,ForeColor=Color.White,TextAlign=ContentAlignment.MiddleLeft,Padding=new Padding(12,0,0,0),Margin=Padding.Empty,Text=available==total?$"✓  Samtliga {total} program är tillgängliga.":$"⚠  {available} av {total} program är tillgängliga."};root.Controls.Add(status,0,3);
         LocalState.Restore(this);FormClosing+=(_,_)=>LocalState.Save(this);
     }
     private Image? LoadArt(string path){try{var f=service.Resolve(path);if(!File.Exists(f))return null;using var image=Image.FromFile(f);return new Bitmap(image);}catch(Exception ex){LocalState.Log(ex,"Läsa illustration");return null;}}
-    private HeritageButton Card(ProgramConfig p,string category,string? missing){var b=new HeritageButton{Text=p.DisplayTitle,Subtitle=category,AccessibleName=p.Name,Enabled=missing==null,Dock=DockStyle.Fill,Margin=new Padding(3),Font=new Font("Georgia",23,FontStyle.Bold),Artwork=p.Illustration==null?null:LoadArt(p.Illustration)};tips.SetToolTip(b,missing??p.Name);b.Click+=(_,_)=>Run(()=>service.Launch(p),p.Name);return b;}
+    private HeritageButton Card(ProgramConfig p,string category,string? missing){var b=new HeritageButton{Text=p.DisplayTitle,Subtitle=category,AccessibleName=p.Name,Enabled=missing==null,Dock=DockStyle.Fill,Margin=new Padding(3),Font=new Font("Georgia",23,FontStyle.Bold),Artwork=p.Illustration==null?null:LoadArt(p.Illustration)};cards.Add(b);tips.SetToolTip(b,missing??p.Name);b.Click+=(_,_)=>Run(()=>service.Launch(p),p.Name);return b;}
     private HeritageButton Action(string text,int width,Action action){var b=new HeritageButton{Text=text,Width=width,Height=39,Font=new Font("Segoe UI",11),Margin=new Padding(2)};b.Click+=(_,_)=>Run(action,text);return b;}
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        => NavigateCards(keyData) || base.ProcessCmdKey(ref msg,keyData);
+    protected override bool ProcessDialogKey(Keys keyData)
+        => NavigateCards(keyData) || base.ProcessDialogKey(keyData);
+    private bool NavigateCards(Keys keyData)
+    {
+        if(keyData is Keys.Left or Keys.Right or Keys.Up or Keys.Down)
+        {
+            var current=cards.FirstOrDefault(b=>b.Focused);
+            if(current!=null)
+            {
+                Point Center(Control b)=>b.PointToScreen(new Point(b.Width/2,b.Height/2));
+                var origin=Center(current);
+                var candidates=cards.Where(b=>b!=current && b.Enabled && b.Visible)
+                    .Select(b=>new { Button=b, X=Center(b).X-origin.X, Y=Center(b).Y-origin.Y });
+                int tolerance=Math.Max(4,current.Height/3);
+                var next=keyData switch {
+                    Keys.Left=>candidates.Where(x=>x.X<0 && Math.Abs(x.Y)<tolerance).OrderBy(x=>-x.X).FirstOrDefault(),
+                    Keys.Right=>candidates.Where(x=>x.X>0 && Math.Abs(x.Y)<tolerance).OrderBy(x=>x.X).FirstOrDefault(),
+                    Keys.Up=>candidates.Where(x=>x.Y < -tolerance).OrderBy(x=>Math.Abs(x.Y)).ThenBy(x=>Math.Abs(x.X)).FirstOrDefault(),
+                    _=>candidates.Where(x=>x.Y > tolerance).OrderBy(x=>Math.Abs(x.Y)).ThenBy(x=>Math.Abs(x.X)).FirstOrDefault()
+                };
+                next?.Button.Focus();
+                return true;
+            }
+        }
+        return false;
+    }
     private void Run(Action action,string title){try{action();}catch(Exception ex){LocalState.Log(ex,title);MessageBox.Show(this,ex.Message,title,MessageBoxButtons.OK,MessageBoxIcon.Error);}}
     protected override void Dispose(bool disposing){if(disposing)tips.Dispose();base.Dispose(disposing);}
 }
