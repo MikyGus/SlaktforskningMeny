@@ -17,15 +17,86 @@ public sealed class MainForm : Form
         var root=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=4,BackColor=Palette.Cream,Margin=Padding.Empty};
         root.RowStyles.Add(new RowStyle(SizeType.Absolute,106));root.RowStyles.Add(new RowStyle(SizeType.Percent,100));root.RowStyles.Add(new RowStyle(SizeType.Absolute,55));root.RowStyles.Add(new RowStyle(SizeType.Absolute,32));Controls.Add(root);
         var header=new Panel{Dock=DockStyle.Fill,BackColor=Palette.Navy,Margin=Padding.Empty};root.Controls.Add(header,0,0);
-        var landscape=LoadArt("Assets/Illustrations/Header.png");
-        if(landscape!=null){header.Paint+=(_,e)=>{int w=Math.Max(0,header.Width-535); if(w>0){
-            var rect=new Rectangle(header.Width-w,0,w,header.Height);
-            e.Graphics.DrawImage(landscape,rect);
-            int fade=Math.Min(w,Math.Max(1,(int)(120*DeviceDpi/96f)));
-            var blend=new Rectangle(rect.X,0,fade,header.Height);
-            using var brush=new LinearGradientBrush(blend,Palette.Navy,Color.FromArgb(0,Palette.Navy),LinearGradientMode.Horizontal);
-            e.Graphics.FillRectangle(brush,blend);
-            }};header.Resize+=(_,_)=>header.Invalidate();header.Disposed+=(_,_)=>landscape.Dispose();}
+
+        var landscape = LoadArt("Assets/Illustrations/Header.png");
+
+        if (landscape != null)
+        {
+            header.Paint += (_, e) =>
+            {
+                int w = Math.Max(0, header.Width - 535);
+
+                if (w == 0 || header.Height <= 0)
+                    return;
+
+                int x = header.Width - w;
+
+                var imageRect = new Rectangle(
+                    x,
+                    0,
+                    w,
+                    header.Height);
+
+                e.Graphics.DrawImage(landscape, imageRect);
+
+                int fadeWidth = Math.Min(
+                    w,
+                    Math.Max(1, (int)(200 * DeviceDpi / 96f)));
+
+                var fadeRect = new Rectangle(
+                    x,
+                    0,
+                    fadeWidth,
+                    header.Height);
+
+                using var fadeBrush = new LinearGradientBrush(
+                    fadeRect,
+                    Palette.Navy,
+                    Color.FromArgb(0, Palette.Navy),
+                    LinearGradientMode.Horizontal);
+
+                fadeBrush.InterpolationColors = new ColorBlend
+                {
+                    Colors = new[]
+                    {
+                Palette.Navy,
+                Palette.Navy,
+                Color.FromArgb(200, Palette.Navy),
+                Color.FromArgb(60, Palette.Navy),
+                Color.FromArgb(0, Palette.Navy)
+            },
+                    Positions = new[]
+                    {
+                0.0f,
+                0.08f,
+                0.30f,
+                0.70f,
+                1.0f
+            }
+                };
+
+                e.Graphics.FillRectangle(fadeBrush, fadeRect);
+
+                // Säkerställ att bildens vänstra kant
+                // har exakt samma färg som sidhuvudet.
+                int solidWidth = Math.Min(
+                    fadeWidth,
+                    Math.Max(1, (int)(6 * DeviceDpi / 96f)));
+
+                using var solidBrush = new SolidBrush(Palette.Navy);
+
+                e.Graphics.FillRectangle(
+                    solidBrush,
+                    x,
+                    0,
+                    solidWidth,
+                    header.Height);
+            };
+
+            header.Resize += (_, _) => header.Invalidate();
+            header.Disposed += (_, _) => landscape.Dispose();
+        }
+
         var logo=new PictureBox{Size=new Size(78,78),Location=new Point(16,12),SizeMode=PictureBoxSizeMode.Zoom,Image=LoadArt("Assets/Logo.png")};logo.Disposed+=(_,_)=>logo.Image?.Dispose();header.Controls.Add(logo);
         header.Controls.Add(new Label{Text="SLÄKTFORSKNING",Font=new Font("Georgia",28),ForeColor=Color.White,AutoSize=true,Location=new Point(105,12)});
         header.Controls.Add(new Label{Text="En samling svenska personregister",ForeColor=Color.White,AutoSize=true,Location=new Point(108,60)});
