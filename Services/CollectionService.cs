@@ -16,27 +16,11 @@ public sealed class CollectionService
     public string Resolve(string relative) => Within(Root, relative);
     private static string Within(string root, string relative)
     {
-        if (string.IsNullOrWhiteSpace(relative) || Path.IsPathRooted(relative))
-        {
-            throw new InvalidDataException(
-                "Ogiltig relativ sökväg: " + relative);
-        }
-
+        if (string.IsNullOrWhiteSpace(relative) || Path.IsPathRooted(relative)) throw new InvalidDataException("Ogiltig relativ sökväg: " + relative);
         string prefix = Path.GetFullPath(root);
-
-        if (!Path.EndsInDirectorySeparator(prefix))
-        {
-            prefix += Path.DirectorySeparatorChar;
-        }
-
-        string full = Path.GetFullPath(Path.Combine(prefix, relative));
-
-        if (!full.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-        {
-            throw new InvalidDataException(
-                "Sökvägen ligger utanför samlingen: " + relative);
-        }
-
+        if (!Path.EndsInDirectorySeparator(prefix)) prefix += Path.DirectorySeparatorChar;
+        string full = Path.GetFullPath(Path.Combine(root, relative));
+        if (!full.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Sökvägen ligger utanför samlingen: " + relative);
         return full;
     }
     public string Child(ProgramConfig p,string relative) => Within(Resolve(p.Directory),relative);

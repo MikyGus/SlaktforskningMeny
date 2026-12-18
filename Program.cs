@@ -8,6 +8,6 @@ internal static class Program
     {
         ApplicationConfiguration.Initialize();
         try { Application.Run(new MainForm(new CollectionService(AppContext.BaseDirectory))); }
-        catch (Exception ex) { MessageBox.Show(ex.Message, "Släktforskning – fel", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        catch (Exception ex) { LocalState.Log(ex,"Start"); MessageBox.Show(ex.Message, "Släktforskning – fel", MessageBoxButtons.OK, MessageBoxIcon.Error); }
     }
 }
