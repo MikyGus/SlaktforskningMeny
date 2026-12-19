@@ -216,4 +216,153 @@ public sealed class ManifestVerificationServiceTests
             ManifestVerificationStatus.CannotVerify,
             result.Status);
     }
+
+    [TestMethod]
+    public async Task VerifyEntries_ValidEntries_ReturnsValid()
+    {
+        CreateFile("first.dat", "abc");
+        CreateFile("second.dat", "abc");
+
+        var entries = new[]
+        {
+        new ManifestEntry(
+            "first.dat",
+            ValidHash,
+            3),
+
+        new ManifestEntry(
+            "second.dat",
+            ValidHash,
+            3)
+    };
+
+        var result = await _service.VerifyEntriesAsync(
+            _testDirectory,
+            "SHA256SUMS.csv",
+            entries);
+
+        Assert.AreEqual(
+            ManifestVerificationStatus.Valid,
+            result.Status);
+
+        Assert.AreEqual(2, result.ValidFiles);
+        Assert.AreEqual(0, result.FailedFiles);
+    }
+
+    [TestMethod]
+    public async Task VerifyEntries_ReportsCompletedFiles()
+    {
+        CreateFile("first.dat", "abc");
+        CreateFile("second.dat", "abc");
+
+        var entries = new[]
+        {
+        new ManifestEntry("first.dat", ValidHash),
+        new ManifestEntry("second.dat", ValidHash)
+    };
+
+        var completed = new List<IntegrityResult>();
+
+        await _service.VerifyEntriesAsync(
+            _testDirectory,
+            "SHA256SUMS.csv",
+            entries,
+            fileCompleted: completed.Add);
+
+        Assert.HasCount(2, completed);
+
+        Assert.AreEqual(
+            "first.dat",
+            Path.GetFileName(completed[0].FilePath));
+
+        Assert.AreEqual(
+            "second.dat",
+            Path.GetFileName(completed[1].FilePath));
+    }
+
+    [TestMethod]
+    public async Task VerifyEntries_MissingFile_ReportsCompletion()
+    {
+        var entries = new[]
+        {
+        new ManifestEntry("missing.dat", ValidHash)
+    };
+
+        var completed = new List<IntegrityResult>();
+
+        var result = await _service.VerifyEntriesAsync(
+            _testDirectory,
+            "SHA256SUMS.csv",
+            entries,
+            fileCompleted: completed.Add);
+
+        Assert.HasCount(1, completed);
+
+        Assert.AreEqual(
+            IntegrityStatus.Missing,
+            completed[0].Status);
+
+        Assert.AreEqual(
+            ManifestVerificationStatus.Failed,
+            result.Status);
+    }
+
+    [TestMethod]
+    public async Task VerifyEntries_CancelAfterFirstFile_StopsVerification()
+    {
+        CreateFile("first.dat", "abc");
+        CreateFile("second.dat", "abc");
+
+        var entries = new[]
+        {
+        new ManifestEntry("first.dat", ValidHash),
+        new ManifestEntry("second.dat", ValidHash)
+    };
+
+        using var cts = new CancellationTokenSource();
+
+        var completed = new List<IntegrityResult>();
+
+        bool cancelled = false;
+
+        try
+        {
+            await _service.VerifyEntriesAsync(
+                _testDirectory,
+                "SHA256SUMS.csv",
+                entries,
+
+                fileCompleted:
+                    result =>
+                    {
+                        completed.Add(result);
+                        cts.Cancel();
+                    },
+
+                cancellationToken: cts.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            cancelled = true;
+        }
+
+        Assert.IsTrue(cancelled);
+
+        Assert.HasCount(1, completed);
+    }
+
+    [TestMethod]
+    public async Task VerifyEntries_EmptyEntries_ReturnsCannotVerify()
+    {
+        var result = await _service.VerifyEntriesAsync(
+            _testDirectory,
+            "SHA256SUMS.csv",
+            Array.Empty<ManifestEntry>());
+
+        Assert.AreEqual(
+            ManifestVerificationStatus.CannotVerify,
+            result.Status);
+
+        Assert.IsFalse(result.IsAcceptable);
+    }
 }

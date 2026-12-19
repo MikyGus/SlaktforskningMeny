@@ -8,6 +8,10 @@ public sealed class ManifestVerificationService
     private readonly ManifestReader _reader = new();
     private readonly IntegrityService _integrity = new();
 
+    // --------------------------------------------------
+    // Read and verify a manifest
+    // --------------------------------------------------
+
     public async Task<ManifestVerificationResult> VerifyAsync(
         string rootDirectory,
         string manifestPath,
@@ -35,6 +39,31 @@ public sealed class ManifestVerificationService
                 Array.Empty<IntegrityResult>(),
                 ex.Message);
         }
+
+        return await VerifyEntriesAsync(
+            rootDirectory,
+            manifestPath,
+            entries,
+            mutableFiles,
+            progress,
+            cancellationToken: cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    // --------------------------------------------------
+    // Verify previously loaded manifest entries
+    // --------------------------------------------------
+
+    public async Task<ManifestVerificationResult> VerifyEntriesAsync(
+        string rootDirectory,
+        string manifestPath,
+        IReadOnlyList<ManifestEntry> entries,
+        IEnumerable<string>? mutableFiles = null,
+        IProgress<IntegrityProgress>? progress = null,
+        Action<IntegrityResult>? fileCompleted = null,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
 
         var mutablePaths = new HashSet<string>(
             StringComparer.OrdinalIgnoreCase);
@@ -74,18 +103,21 @@ public sealed class ManifestVerificationService
                 .ConfigureAwait(false);
 
             results.Add(result);
+
+            fileCompleted?.Invoke(result);
         }
 
         cancellationToken.ThrowIfCancellationRequested();
 
-        ManifestVerificationStatus status =
-            DetermineStatus(results);
-
         return new ManifestVerificationResult(
             manifestPath,
-            status,
+            DetermineStatus(results),
             results.AsReadOnly());
     }
+
+    // --------------------------------------------------
+    // Determine overall manifest status
+    // --------------------------------------------------
 
     private static ManifestVerificationStatus DetermineStatus(
         IReadOnlyList<IntegrityResult> results)
@@ -102,17 +134,17 @@ public sealed class ManifestVerificationService
             return ManifestVerificationStatus.Failed;
         }
 
-        if (results.Any(r =>
-                r.Status is IntegrityStatus.ReadError
-                    or IntegrityStatus.InvalidExpectedHash))
+        if (results.Any(r => !r.IsAcceptable))
         {
             return ManifestVerificationStatus.CannotVerify;
         }
 
         if (results.Any(r =>
-                r.Status == IntegrityStatus.ModifiedConfiguration))
+                r.Status ==
+                    IntegrityStatus.ModifiedConfiguration))
         {
-            return ManifestVerificationStatus.ModifiedConfiguration;
+            return ManifestVerificationStatus
+                .ModifiedConfiguration;
         }
 
         return ManifestVerificationStatus.Valid;
