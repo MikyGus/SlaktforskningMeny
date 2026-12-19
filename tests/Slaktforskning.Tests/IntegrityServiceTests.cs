@@ -346,7 +346,7 @@ public sealed class IntegrityServiceTests
             path,
             progress);
 
-        Assert.IsTrue(updates.Count >= 2);
+        Assert.IsGreaterThanOrEqualTo(2, updates.Count);
 
         Assert.AreEqual(
             0d,
