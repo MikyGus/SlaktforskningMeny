@@ -406,6 +406,58 @@ public sealed class IntegrityServiceTests
             result.IsAcceptable);
     }
 
+    [TestMethod]
+    public async Task ComputeSha256_CancelDuringRead_StopsVerification()
+    {
+        string path = Path.Combine(
+            _testDirectory,
+            "large.dat");
+
+        byte[] content = new byte[8 * 1024 * 1024];
+
+        File.WriteAllBytes(path, content);
+
+        using var cts = new CancellationTokenSource();
+
+        long processedBytes = 0;
+
+        var progress =
+            new InlineProgress<IntegrityProgress>(
+                update =>
+                {
+                    processedBytes = update.BytesProcessed;
+
+                    if (processedBytes >= 1024 * 1024)
+                    {
+                        cts.Cancel();
+                    }
+                });
+
+        bool cancelled = false;
+
+        try
+        {
+            await _service.ComputeSha256Async(
+                path,
+                progress,
+                cts.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            cancelled = true;
+        }
+
+        Assert.IsTrue(cancelled);
+
+        Assert.IsGreaterThan(
+            0L,
+            processedBytes);
+
+        Assert.IsLessThan(
+            content.LongLength,
+            processedBytes);
+    }
+
     // --------------------------------------------------
     // Synchronous progress collector for unit tests
     // --------------------------------------------------
