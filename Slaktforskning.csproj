@@ -8,6 +8,7 @@
 	<ApplicationIcon>Assets\Slaktforskning.ico</ApplicationIcon>
 	<Version>0.2.3</Version>
 	<ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+	<DefaultItemExcludes>$(DefaultItemExcludes);tests/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
     <None Update="Configuration\LauncherPrograms.json" Link="LauncherPrograms.json" TargetPath="LauncherPrograms.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
