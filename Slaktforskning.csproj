@@ -6,7 +6,7 @@
 	<ImplicitUsings>enable</ImplicitUsings>
 	<Nullable>enable</Nullable>
 	<ApplicationIcon>Assets\Slaktforskning.ico</ApplicationIcon>
-	<Version>0.3.4</Version>
+	<Version>0.3.6</Version>
 	<ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
 	<DefaultItemExcludes>$(DefaultItemExcludes);tests/**</DefaultItemExcludes>
   </PropertyGroup>

@@ -305,6 +305,8 @@ public sealed class CollectionCopyService
                 .EnsureNoReparsePointsInAncestors(
                     parent);
 
+            cancellationToken.ThrowIfCancellationRequested();
+
             // Directory.Move will not overwrite
             // an existing destination.
 

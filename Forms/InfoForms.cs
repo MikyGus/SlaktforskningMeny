@@ -71,12 +71,18 @@ internal sealed class InfoForms(CollectionService service)
                     integrityForm.ShowDialog(f);
                 },
                 f));
+        panel.Controls.Add(
+            Button(
+                "Kopiera samlingen till datorn",
+                () =>
+                {
+                    using var copyForm =
+                        new CollectionCopyForm(
+                            AppContext.BaseDirectory);
 
-        panel.Controls.Add(new Label
-        {
-            AutoSize = true,
-            Text = "Lokal kopiering tillkommer i nästa version."
-        });
+                    copyForm.ShowDialog(f);
+                },
+                f));
 
         var manual=Button("Läs användarmanual",()=>Open(service.Resolve("Läs mig.pdf")),f);
         manual.Enabled=File.Exists(service.Resolve("Läs mig.pdf"));
