@@ -65,6 +65,8 @@ public sealed class CollectionCopyPlanner
 
         var files = new List<CollectionCopyFile>();
 
+        var directories = new List<string>();
+
         // Required files in collection root
 
         foreach (string fileName in RequiredRootFiles)
@@ -123,6 +125,7 @@ public sealed class CollectionCopyPlanner
                 sourceRoot,
                 directory,
                 files,
+                directories,
                 cancellationToken);
         }
 
@@ -135,7 +138,10 @@ public sealed class CollectionCopyPlanner
         return new CollectionCopyPlan(
             sourceRoot,
             destinationRoot,
-            Array.AsReadOnly(orderedFiles));
+            Array.AsReadOnly(orderedFiles))
+        {
+            Directories = directories.AsReadOnly()
+        };
     }
 
     // --------------------------------------------------
@@ -146,11 +152,20 @@ public sealed class CollectionCopyPlanner
         string sourceRoot,
         string directory,
         List<CollectionCopyFile> files,
+        List<string> directories,
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         EnsureNotReparsePoint(directory);
+
+        string relativePath =
+            ManifestReader.NormalizeRelativePath(
+                Path.GetRelativePath(
+                    sourceRoot,
+                    directory));
+
+        directories.Add(relativePath);
 
         foreach (string file in
                  Directory.EnumerateFiles(directory))
@@ -169,6 +184,7 @@ public sealed class CollectionCopyPlanner
                 sourceRoot,
                 subdirectory,
                 files,
+                directories,
                 cancellationToken);
         }
     }

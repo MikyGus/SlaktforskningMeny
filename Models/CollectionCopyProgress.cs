@@ -8,7 +8,9 @@ public sealed record CollectionCopyProgress(
     long TotalBytes,
     long CurrentFileBytesCopied,
     long CurrentFileSize,
-    TimeSpan Elapsed)
+    TimeSpan Elapsed,
+    CollectionCopyStage Stage = CollectionCopyStage.Copying,
+    double? VerificationPercentage = null)
 {
     public double OverallPercentage =>
         TotalBytes > 0

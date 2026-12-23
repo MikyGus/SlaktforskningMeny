@@ -1,4 +1,5 @@
 ﻿using Slaktforskning.Models;
+using System.ComponentModel;
 
 namespace Slaktforskning.Services;
 
@@ -108,6 +109,60 @@ public sealed class CopyDestinationValidator
                 errors.Add(
                     "Målkatalogens sökväg kunde inte " +
                     $"valideras: {ex.Message}");
+            }
+        }
+
+        // --------------------------------------------------
+        // Resolve physical source and destination paths
+        // --------------------------------------------------
+
+        if (Directory.Exists(source) &&
+            Directory.Exists(parent))
+        {
+            try
+            {
+                WindowsPathResolver
+                    .EnsureNoReparsePointsInAncestors(source);
+
+                string physicalSource =
+                    WindowsPathResolver
+                        .ResolveExistingDirectory(source);
+
+                string physicalDestination =
+                    WindowsPathResolver
+                        .ResolveNewDirectory(destination);
+
+                WindowsPathResolver
+                    .EnsureNoReparsePointsInAncestors(
+                        physicalSource);
+
+                WindowsPathResolver
+                    .EnsureNoReparsePointsInAncestors(
+                        Path.GetDirectoryName(
+                            physicalDestination)!);
+
+                if (CollectionCopyPlanner.IsSameOrWithin(
+                        physicalDestination,
+                        physicalSource) ||
+                    CollectionCopyPlanner.IsSameOrWithin(
+                        physicalSource,
+                        physicalDestination))
+                {
+                    errors.Add(
+                        "Källsamlingen och destinationen " +
+                        "överlappar varandra på den " +
+                        "fysiska lagringsenheten.");
+                }
+            }
+            catch (Exception ex) when (
+                ex is IOException
+                    or UnauthorizedAccessException
+                    or Win32Exception
+                    or ArgumentException)
+            {
+                errors.Add(
+                    "Källans och destinationens verkliga " +
+                    $"sökvägar kunde inte valideras: {ex.Message}");
             }
         }
 

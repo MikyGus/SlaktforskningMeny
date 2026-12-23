@@ -12,4 +12,7 @@ public sealed record CollectionCopyPlan(
 
     public double TotalGiB =>
         TotalBytes / 1073741824d;
+
+    public IReadOnlyList<string> Directories { get; init; }
+    = Array.Empty<string>();
 }
