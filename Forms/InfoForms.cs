@@ -55,6 +55,46 @@ internal sealed class InfoForms(CollectionService service)
         void Show(ProgramConfig? p){while(detail.Controls.Count>0)detail.Controls[0].Dispose();if(p==null){detail.Controls.Add(Heading("Välj ett program"));return;}detail.Controls.Add(Heading(p.Name));var missing=service.Missing(p);detail.Controls.Add(new Label{AutoSize=true,Text=$"Version: {p.Version}\nDatabasdatum: {p.DatabaseDate??"Okänt"}{(p.Id=="1890"?" (rapporterat, ej verifierat utgivningsdatum)":"")}\nStatus: {missing??"Tillgängligt"}",MaximumSize=new Size(390,0)});var launch=Button("Starta program",()=>service.Launch(p),f);launch.Enabled=missing==null;detail.Controls.Add(launch);
             var dir=service.Resolve(p.Directory);var manuals=Directory.Exists(dir)?Directory.GetFiles(dir,"*.pdf",SearchOption.TopDirectoryOnly):Array.Empty<string>();detail.Controls.Add(new Label{AutoSize=true,Text=manuals.Length==0?"Ingen PDF-manual hittades.":"Originalmanualer och hjälptexter:"});foreach(var file in manuals)detail.Controls.Add(Button(Path.GetFileName(file),()=>Open(file),f));}
         tree.AfterSelect+=(_,e)=>Show(e.Node?.Tag as ProgramConfig);if(first!=null)tree.SelectedNode=first;else Show(null);f.ShowDialog(owner);}
-    public void Help(Form owner){using var f=Dialog("Hjälp");var panel=Stack();AddCloseFooter(f,panel);panel.Controls.Add(Heading("Användning och underhåll"));panel.Controls.Add(new Label{AutoSize=true,MaximumSize=new Size(570,0),Text="Klicka på ett årtal för att starta ett program. Flera program kan vara öppna samtidigt. Behåll samlingen nära enhetsroten: äldre program kan ge fel vid långa sökvägar. Stäng alla program innan USB-minnet matas ut."});var manual=Button("Läs användarmanual",()=>Open(service.Resolve("Läs mig.pdf")),f);manual.Enabled=File.Exists(service.Resolve("Läs mig.pdf"));panel.Controls.Add(manual);panel.Controls.Add(Button("Öppna programkatalogen",()=>Open(service.Resolve("Program")),f));var backups=Button("Öppna säkerhetskopiorna",()=>Open(service.Resolve("Säkerhetskopior")),f);backups.Enabled=Directory.Exists(service.Resolve("Säkerhetskopior"));panel.Controls.Add(backups);panel.Controls.Add(Button("Visa loggfil",()=>{if(!File.Exists(LocalState.LogPath)){MessageBox.Show(f,"Ingen fellogg har skapats ännu.","Loggfil");return;}Open(LocalState.LogPath);},f));panel.Controls.Add(new Label{AutoSize=true,Text="Filkontroll och lokal kopiering tillkommer i nästa version."});f.ShowDialog(owner);}
+    public void Help(Form owner)
+    {
+        using var f=Dialog("Hjälp");
+        var panel=Stack();AddCloseFooter(f,panel);panel.Controls.Add(Heading("Användning och underhåll"));
+        
+        panel.Controls.Add(
+            Button(
+                "Kontrollera samlingens filer",
+                () =>
+                {
+                    using var integrityForm =
+                        new IntegrityForm(service);
+
+                    integrityForm.ShowDialog(f);
+                },
+                f));
+
+        panel.Controls.Add(new Label
+        {
+            AutoSize = true,
+            Text = "Lokal kopiering tillkommer i nästa version."
+        });
+
+        var manual=Button("Läs användarmanual",()=>Open(service.Resolve("Läs mig.pdf")),f);
+        manual.Enabled=File.Exists(service.Resolve("Läs mig.pdf"));
+        panel.Controls.Add(manual);
+        panel.Controls.Add(Button("Öppna programkatalogen",()=>Open(service.Resolve("Program")),f));
+        var backups=Button("Öppna säkerhetskopiorna",()=>Open(service.Resolve("Säkerhetskopior")),f);
+        backups.Enabled=Directory.Exists(service.Resolve("Säkerhetskopior"));
+        panel.Controls.Add(backups);
+        panel.Controls.Add(Button("Visa loggfil",()=>{
+            if(!File.Exists(LocalState.LogPath))
+            {
+                MessageBox.Show(f,"Ingen fellogg har skapats ännu.","Loggfil");
+                return;
+            }
+           Open(LocalState.LogPath);
+        },f));
+        panel.Controls.Add(new Label{AutoSize=true,Text="Filkontroll och lokal kopiering tillkommer i nästa version."});
+        f.ShowDialog(owner);
+    }
     public void About(Form owner){using var f=Dialog("Om samlingen");var panel=Stack();AddCloseFooter(f,panel);panel.Controls.Add(Heading("Släktforskning"));int total=service.Config.Categories.Sum(c=>c.Programs.Count);string storage="Okänt";try{var drive=new DriveInfo(Path.GetPathRoot(service.Root)!);storage=$"{drive.AvailableFreeSpace/1073741824d:F2} GiB ledigt";}catch(Exception ex){LocalState.Log(ex,"Lagringsinformation");}panel.Controls.Add(new Label{AutoSize=true,MaximumSize=new Size(590,0),Text=$"En samling svenska personregister\n{total} släktforskningsprogram\nSammanställd i december 2026\nStartmeny: {typeof(InfoForms).Assembly.GetName().Version?.ToString(3)}\n\nLagringsplats: {service.Root}\n{storage}"});panel.Controls.Add(new Label{AutoSize=true,MaximumSize=new Size(550,0),Text="Illustrationerna är genererade kulturhistoriska motiv, inte autentiska arkivfotografier."});f.ShowDialog(owner);}
 }

@@ -74,8 +74,7 @@ public sealed class CollectionVerificationIntegrationTests
             Assert.IsTrue(
                 File.Exists(target.ManifestPath));
 
-            Assert.IsTrue(
-                target.RequiredFiles.Count > 0);
+            Assert.IsNotEmpty(target.RequiredFiles);
 
             foreach (string file in target.RequiredFiles)
             {
@@ -86,8 +85,7 @@ public sealed class CollectionVerificationIntegrationTests
                             file)));
             }
 
-            Assert.IsTrue(
-                target.MutableFiles.Any());
+            Assert.IsNotEmpty(target.MutableFiles);
 
             foreach (string file in target.MutableFiles)
             {
