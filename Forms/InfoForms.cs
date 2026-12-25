@@ -99,8 +99,58 @@ internal sealed class InfoForms(CollectionService service)
             }
            Open(LocalState.LogPath);
         },f));
-        panel.Controls.Add(new Label{AutoSize=true,Text="Filkontroll och lokal kopiering tillkommer i nästa version."});
         f.ShowDialog(owner);
     }
-    public void About(Form owner){using var f=Dialog("Om samlingen");var panel=Stack();AddCloseFooter(f,panel);panel.Controls.Add(Heading("Släktforskning"));int total=service.Config.Categories.Sum(c=>c.Programs.Count);string storage="Okänt";try{var drive=new DriveInfo(Path.GetPathRoot(service.Root)!);storage=$"{drive.AvailableFreeSpace/1073741824d:F2} GiB ledigt";}catch(Exception ex){LocalState.Log(ex,"Lagringsinformation");}panel.Controls.Add(new Label{AutoSize=true,MaximumSize=new Size(590,0),Text=$"En samling svenska personregister\n{total} släktforskningsprogram\nSammanställd i december 2026\nStartmeny: {typeof(InfoForms).Assembly.GetName().Version?.ToString(3)}\n\nLagringsplats: {service.Root}\n{storage}"});panel.Controls.Add(new Label{AutoSize=true,MaximumSize=new Size(550,0),Text="Illustrationerna är genererade kulturhistoriska motiv, inte autentiska arkivfotografier."});f.ShowDialog(owner);}
+    public void About(Form owner)
+    {        
+        using var f=Dialog("Om samlingen", 720, 690);
+        var panel=Stack();
+        AddCloseFooter(f,panel);
+        panel.Controls.Add(Heading("Släktforskning"));
+        int total=service.Config.Categories.Sum(c=>c.Programs.Count);
+        string storage="Okänt";
+        try
+        {
+            var drive=new DriveInfo(Path.GetPathRoot(service.Root)!);
+            storage=$"{drive.AvailableFreeSpace/1073741824d:F2} GiB ledigt";
+        }
+        catch(Exception ex)
+        {
+            LocalState.Log(ex,"Lagringsinformation");
+        }
+        panel.Controls.Add(new Label{AutoSize=true,MaximumSize=new Size(590,0),Text=$"En samling svenska personregister\n{total} släktforskningsprogram\nSammanställd i december 2026\nStartmeny: {typeof(InfoForms).Assembly.GetName().Version?.ToString(3)}\n\nLagringsplats: {service.Root}\n{storage}"});
+        panel.Controls.Add(new Label{AutoSize=true,MaximumSize=new Size(550,0),Text="Illustrationerna är genererade kulturhistoriska motiv, inte autentiska arkivfotografier."});
+
+        // Julhälsning
+        panel.Controls.Add(new Panel
+        {
+            BackColor = Palette.Gold,
+            Width = 580,
+            Height = 2,
+            Margin = new Padding(4, 18, 4, 12)
+        });
+
+        panel.Controls.Add(Heading("God jul, pappa!"));
+
+        panel.Controls.Add(new Label
+        {
+            AutoSize = true,
+            MaximumSize = new Size(580, 0),
+            ForeColor = Palette.Navy,
+            Font = new Font("Segoe UI", 11),
+            Text = """
+        Jag har samlat dina släktforskningsprogram och gett dem ett nytt gemensamt hem, så att du kan fortsätta utforska vår historia utan att behöva bekymra dig om gamla installationer och nya datorer.
+
+        Förhoppningsvis kommer den här samlingen att ge dig många fler trevliga stunder bland människor, platser och berättelser från gångna tider.
+
+        Det förflutna har fortfarande mycket kvar att berätta.
+
+        God jul 2026!
+
+        Mikael
+        """
+        });
+
+        f.ShowDialog(owner);
+    }
 }
