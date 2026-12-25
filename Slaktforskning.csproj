@@ -6,13 +6,21 @@
 	<ImplicitUsings>enable</ImplicitUsings>
 	<Nullable>enable</Nullable>
 	<ApplicationIcon>Assets\Slaktforskning.ico</ApplicationIcon>
-	<Version>0.4.0</Version>
+	<Version>1.0.0</Version>
 	<ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
 	<DefaultItemExcludes>$(DefaultItemExcludes);tests/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
-    <None Update="Configuration\LauncherPrograms.json" Link="LauncherPrograms.json" TargetPath="LauncherPrograms.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
-    <None Update="Assets\**\*.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Update="Configuration\LauncherPrograms.json" 
+		  Link="LauncherPrograms.json" 
+		  TargetPath="LauncherPrograms.json" 
+		  CopyToOutputDirectory="PreserveNewest" 
+		  CopyToPublishDirectory="PreserveNewest" 
+		  ExcludeFromSingleFile="true" />
+    <None Update="Assets\**\*.png" 
+		  CopyToOutputDirectory="PreserveNewest" 
+		  CopyToPublishDirectory="PreserveNewest" 
+		  ExcludeFromSingleFile="true" />
 	<None Update="Läs mig.pdf"
 		CopyToOutputDirectory="PreserveNewest"
 		CopyToPublishDirectory="PreserveNewest"
