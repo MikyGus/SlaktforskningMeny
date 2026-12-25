@@ -361,3 +361,27 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+
+# ============================================================
+# Slaktforskning - project-specific exclusions
+# ============================================================
+
+# External genealogy applications and databases
+/Program/
+
+# Original third-party ZIP archives
+/Säkerhetskopior/
+
+# Local collection and release artifacts
+/LocalCollections/
+/TestCollections/
+/ReleaseArtifacts/
+/release-archive/
+
+# Locally generated release verification reports
+/USB-Copy-*.log
+/USB-Verification-*.csv
+
+# Private project materials
+/PrivateArchive/
